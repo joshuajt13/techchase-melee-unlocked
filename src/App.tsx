@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BUILD_LABEL,
   CHAR_MAP,
   CHARACTERS,
   TECH_LABELS,
@@ -577,7 +578,7 @@ export default function App() {
 
         <div className="stage-badge-bottom">
           <span className="speed-tag">
-            {settings.speed === 1 ? '60 FPS' : `${Math.round(settings.speed * 100)}% SPD`} · ≤{settings.targetFrames}f
+            {settings.speed === 1 ? '60 FPS' : `${Math.round(settings.speed * 100)}% SPD`} · ≤{settings.targetFrames}f · {BUILD_LABEL}
           </span>
           {phase === 'feedback' && lastTrial && (
             <span className="cue-answer-tag">{TECH_LABELS[lastTrial.expected]}</span>
