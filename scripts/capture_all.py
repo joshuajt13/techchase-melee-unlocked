@@ -40,8 +40,10 @@ def run_capture(prefix: str, ckind: int) -> Path:
         str(EXE),
         "--iso", str(ISO),
         "--match", f"32:{ckind}:2",
-        "--window", "1920x1440",
+        "--window", "1440x1080",
         "--aspect", "4:3",
+        "--scale", "4",
+        "--ssao", "1",
         "--output-directory", str(out_dir),
         "--dump-unpaced",
         "--hidden",
@@ -104,8 +106,9 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
     stages_dir.mkdir(parents=True, exist_ok=True)
     portraits_dir.mkdir(parents=True, exist_ok=True)
 
-    # Max-quality native 16:9 HUD-free crop for Melee's Fixed Camera (1920x1440 source -> native 1024x576!)
-    STAGE_CROP = "crop=1024:576:448:508"
+    # Resolution-independent 16:9 HUD-free centered crop for Melee's Fixed Camera -> crisp 1280x720 HD!
+    # Mathematically centered horizontally: x = (iw - out_w) / 2; y = 0.352*ih..0.752*ih (strictly above HUD)
+    STAGE_CROP = "crop=iw*8/15:ih*2/5:(iw-iw*8/15)/2:ih*0.352,scale=1280:720:flags=lanczos"
 
     # 1. Empty stage (seq 15) — exact same framing as clips, zero HUD
     subprocess.run([
@@ -114,10 +117,10 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
         "-frames:v", "1", str(stages_dir / f"{prefix}_empty.png"),
     ], check=True)
 
-    # 2. Character portrait (seq 45, tight square crop around center-stage fighter in 1920x1440 Fixed Camera)
+    # 2. Character portrait (seq 45, resolution-independent tight square crop around center-stage fighter)
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(avi),
-        "-vf", f"select='eq(n\\,{f0 + 45})',crop=300:300:810:770,scale=256:256",
+        "-vf", f"select='eq(n\\,{f0 + 45})',crop=iw*0.156:ih*0.208:(iw-iw*0.156)/2:ih*0.535,scale=256:256:flags=lanczos",
         "-frames:v", "1", str(portraits_dir / f"{prefix}.png"),
     ], check=True)
 
@@ -134,7 +137,7 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
             "ffmpeg", "-y", "-v", "error", "-i", str(avi),
             "-vf", f"trim=start_frame={s_f}:end_frame={e_f + 1},setpts=PTS-STARTPTS,{STAGE_CROP}",
             "-r", "60",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "15",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "14",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
             str(out_mp4),
         ], check=True)
