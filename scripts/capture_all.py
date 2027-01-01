@@ -39,21 +39,21 @@ def run_capture(prefix: str, ckind: int) -> Path:
     cmd = [
         str(EXE),
         "--iso", str(ISO),
-        "--match", f"32:{ckind}:2/c1",
+        "--match", f"32:{ckind}:2",
         "--window", "960x720",
         "--aspect", "4:3",
         "--output-directory", str(out_dir),
         "--dump-unpaced",
         "--hidden",
         "--volume", "0",
-        "--frames", "720",
+        "--frames", "1450",
         "--log-file", str(log_path),
         "--sys-dir", str(MU_DIR / "Sys"),
         "--user-dir", str(MU_DIR / "User" / "Slippi"),
         "--card-dir", str(MU_DIR / "User" / "GC" / "CardA"),
     ]
     print(f"[{prefix}] Rendering 60fps from Melee Unlocked (CKind={ckind})...", flush=True)
-    proc = subprocess.run(cmd, cwd=str(MU_DIR), env=env, timeout=90)
+    proc = subprocess.run(cmd, cwd=str(MU_DIR), env=env, timeout=120)
     avi = out_dir / "framedump0.avi"
     if not avi.exists():
         raise RuntimeError(f"{prefix}: framedump0.avi missing (rc={proc.returncode})")
@@ -62,7 +62,7 @@ def run_capture(prefix: str, ckind: int) -> Path:
 
 def find_seq30_frame(avi: Path) -> int:
     """Find the exact AVI frame where P1 reappears at center stage (s_seq == 30).
-    Uses ffmpeg raw RGB crop of the center box across frames 185..260.
+    Uses ffmpeg raw RGB crop of the center box across frames 185..265.
     """
     start_f = 185
     end_f = 265
@@ -88,7 +88,7 @@ def find_seq30_frame(avi: Path) -> int:
     for i in range(ref_idx + 1, n_frames):
         cur = raw[i * frame_bytes : (i + 1) * frame_bytes]
         diff = sum(abs(a - b) for a, b in zip(cur, ref)) / frame_bytes
-        if diff > 4.5:
+        if diff > 9.0:
             return start_f + i
     raise RuntimeError(f"Could not detect P1 reappear frame in {avi}")
 
@@ -104,17 +104,20 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
     stages_dir.mkdir(parents=True, exist_ok=True)
     portraits_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Empty stage (seq 15) — crop top 600px (above HUD) or full 4:3 clean crop (800x600)
+    # Tight zoomed-in 640:448 crop around center stage, strictly above the bottom HUD (960x720 source)
+    STAGE_CROP = "crop=540:378:210:135,scale=640:448"
+
+    # 1. Empty stage (seq 15) — exact same framing as clips, zero HUD
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(avi),
-        "-vf", f"select='eq(n\\,{f0 + 15})',crop=800:560:80:40",
+        "-vf", f"select='eq(n\\,{f0 + 15})',{STAGE_CROP}",
         "-frames:v", "1", str(stages_dir / f"{prefix}_empty.png"),
     ], check=True)
 
     # 2. Character portrait (seq 45, tight square crop around center-stage fighter)
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(avi),
-        "-vf", f"select='eq(n\\,{f0 + 45})',crop=240:240:360:230,scale=192:192",
+        "-vf", f"select='eq(n\\,{f0 + 45})',crop=220:220:370:240,scale=192:192",
         "-frames:v", "1", str(portraits_dir / f"{prefix}.png"),
     ], check=True)
 
@@ -129,9 +132,9 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
         out_mp4 = clips_dir / f"{prefix}_{suffix}.mp4"
         subprocess.run([
             "ffmpeg", "-y", "-v", "error", "-i", str(avi),
-            "-vf", f"trim=start_frame={s_f}:end_frame={e_f + 1},setpts=PTS-STARTPTS,crop=800:560:80:40,scale=640:448",
+            "-vf", f"trim=start_frame={s_f}:end_frame={e_f + 1},setpts=PTS-STARTPTS,{STAGE_CROP}",
             "-r", "60",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
             str(out_mp4),
         ], check=True)
