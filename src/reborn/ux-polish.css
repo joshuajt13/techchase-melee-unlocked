@@ -455,3 +455,384 @@ html, body {
   width: 100% !important;
   margin: 0 auto !important;
 }
+
+/* ==========================================================================
+   Arcade+ Features (v0.9.0): Quick Char Pill, Fever Visuals, Presets, Char PBs
+   ========================================================================== */
+
+/* ---- Freeze-Frame Canvas (prevents snapping to empty stage after reaction) ---- */
+.stage-freeze-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#video-host {
+  z-index: 2;
+}
+
+/* ---- Quick Character Pill on Arcade Bar ---- */
+.quick-char-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+}
+
+.quick-char-pill:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #7dd3fc;
+}
+
+.quick-char-pill:active {
+  transform: scale(0.96);
+}
+
+.quick-char-pill img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #fbbf24;
+  background: #060a14;
+}
+
+.quick-char-caret {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+/* ---- Quick Character Picker Modal/Popover ---- */
+.quick-char-popover {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 120;
+  width: min(92vw, 460px);
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(10, 15, 29, 0.98);
+  border: 1.5px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(14px);
+}
+
+.qcp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #e2e8f0;
+}
+
+.qcp-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--ux-border);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qcp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qcp-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid var(--ux-border);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.12s ease, transform 0.08s ease, background 0.12s ease;
+}
+
+.qcp-item:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.qcp-item.active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+}
+
+.qcp-item img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.qcp-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.qcp-pb {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+/* ---- Combo / Fever Stage Visuals ---- */
+.arcade-col .stage-wrap.fever-warm {
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.28) !important;
+}
+
+.arcade-col .stage-wrap.fever-fire {
+  border-color: rgba(34, 197, 94, 0.8) !important;
+  box-shadow: 0 0 28px rgba(34, 197, 94, 0.38) !important;
+}
+
+.arcade-col .stage-wrap.fever-gold {
+  border-color: rgba(251, 191, 36, 0.92) !important;
+  box-shadow: 0 0 34px rgba(251, 191, 36, 0.48) !important;
+}
+
+.arcade-col .stage-wrap.fever-godlike {
+  border-color: #f472b6 !important;
+  box-shadow: 0 0 38px rgba(244, 114, 182, 0.55), 0 0 18px rgba(251, 191, 36, 0.45) !important;
+}
+
+.fever-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 12;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.fever-pill.tier-warm {
+  background: rgba(14, 165, 233, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+
+.fever-pill.tier-fire {
+  background: rgba(22, 163, 74, 0.28);
+  border: 1px solid rgba(74, 222, 128, 0.75);
+  color: #bbf7d0;
+}
+
+.fever-pill.tier-gold {
+  background: rgba(217, 119, 6, 0.34);
+  border: 1px solid rgba(251, 191, 36, 0.85);
+  color: #fef08a;
+}
+
+.fever-pill.tier-godlike {
+  background: linear-gradient(90deg, rgba(236, 72, 153, 0.45), rgba(245, 158, 11, 0.45));
+  border: 1px solid #f9a8d4;
+  color: #ffffff;
+}
+
+/* ---- 1-Tap Presets in Settings ---- */
+.preset-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.preset-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px !important;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--ux-border);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.preset-btn:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.preset-btn.active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.preset-name {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.preset-sub {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* ---- Per-Character Personal Bests Card ---- */
+.char-pb-card {
+  margin-top: 10px;
+  padding: 12px !important;
+}
+
+.pb-hero {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pb-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: rgba(6, 10, 20, 0.72);
+  border: 1px solid var(--ux-border);
+}
+
+.pb-k {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.pb-v {
+  font-size: 16px;
+  font-weight: 900;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-v.pb-gold { color: #fbbf24; }
+.pb-v.pb-cyan { color: #38bdf8; }
+
+.pb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid transparent;
+  font-size: 12px;
+}
+
+.pb-row.current {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.pb-row img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pb-row-name {
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.pb-row-meta {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-empty {
+  margin: 0;
+  font-size: 11.5px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* ---- Toast Notification ---- */
+.arcade-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 200;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.arcade-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
