@@ -13,17 +13,21 @@ export interface TrialRecord {
 }
 
 export type PaceMode = 'fast' | 'normal' | 'manual';
+export type ButtonLayout = 'grid' | 'cross';
 
 export interface TrainerSettings {
   selectedChar: CharacterId | 'mix';
   weights: Record<TechOption, number>;
-  speed: number;           // 1, 5/6, 2/3, 1/2
-  targetFrames: number;    // cutoff for "Hit" vs "Late" (default 24f = 400ms)
-  pace: PaceMode;          // auto-advance speed
+  speed: number;               // 1, 5/6, 2/3, 1/2
+  targetFrames: number;        // cutoff for Tech Rolls Left/Right (default 24f = 400ms)
+  targetInPlaceFrames: number; // cutoff for Tech In Place (default 19f = 317ms)
+  targetMissFrames: number;    // cutoff for Missed Tech (default 20f = 333ms)
+  buttonLayout: ButtonLayout;  // 'grid' (default 2x2) or 'cross' (classic Melee pill cross)
+  pace: PaceMode;              // auto-advance speed
   soundOn: boolean;
   hapticsOn: boolean;
   showFrameOsd: boolean;
-  flashCue: boolean;       // subtle visual pulse at cue frame (optional training wheel)
+  flashCue: boolean;           // subtle visual pulse at cue frame (optional training wheel)
 }
 
 export const DEFAULT_SETTINGS: TrainerSettings = {
@@ -31,6 +35,9 @@ export const DEFAULT_SETTINGS: TrainerSettings = {
   weights: { left: 25, right: 25, inPlace: 25, miss: 25 },
   speed: 1,
   targetFrames: 24,
+  targetInPlaceFrames: 19,
+  targetMissFrames: 20,
+  buttonLayout: 'grid',
   pace: 'fast',
   soundOn: true,
   hapticsOn: true,

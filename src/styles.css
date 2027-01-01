@@ -543,6 +543,91 @@ body,
   opacity: 0.8;
 }
 
+/* ---- Classic Melee Green-Pill Cross Layout ---- */
+.thumb-deck.layout-cross {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 4px;
+}
+
+.cross-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.cross-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56%;
+  max-width: 250px;
+  height: 100%;
+  min-height: 54px;
+  max-height: 76px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 5px solid #2b8a3e;
+  background: #05070a;
+  color: #ffffff;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 0 0 2px #000, 0 4px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.06s ease, filter 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cross-mid .cross-btn {
+  width: 47%;
+  max-width: 230px;
+}
+
+.cross-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  border: 2px solid #2b8a3e;
+  background: #000000;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.cross-btn:active,
+.cross-btn.pressed {
+  transform: scale(0.95);
+  filter: brightness(1.22);
+}
+
+.cross-btn.highlight-correct {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 24px rgba(56, 226, 125, 0.65);
+}
+
+.cross-btn.highlight-wrong {
+  border-color: var(--red) !important;
+  box-shadow: 0 0 24px rgba(255, 84, 101, 0.65);
+}
+
+.settings-build-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: rgba(8, 13, 28, 0.75);
+  border: 1px solid rgba(90, 120, 190, 0.25);
+  border-radius: 10px;
+  padding: 9px 12px;
+  text-align: center;
+}
+
 .manual-next-bar {
   display: flex;
   justify-content: center;

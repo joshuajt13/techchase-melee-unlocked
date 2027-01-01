@@ -59,7 +59,7 @@ function gradeLabel(outcome: RoundOutcome): string {
     case 'hit': return 'CLEAN';
     case 'late': return 'LATE';
     case 'wrong': return 'WRONG';
-    case 'early': return 'EARLY';
+    case 'early': return 'TOO EARLY';
     case 'timeout': return 'TIMEOUT';
   }
 }
@@ -329,7 +329,7 @@ export default function App() {
       const reactionFrames = curFrame - cueFrameRef.current;
       const reactionMs = Math.round((reactionFrames / 60) * 1000);
 
-      if (reactionFrames < 0) {
+      if (reactionFrames < 10) {
         finishRound(opt, 'early', reactionFrames, reactionMs);
         return;
       }
@@ -339,15 +339,29 @@ export default function App() {
         return;
       }
 
+      const optCutoff =
+        roundOptRef.current === 'inPlace'
+          ? settings.targetInPlaceFrames
+          : roundOptRef.current === 'miss'
+          ? settings.targetMissFrames
+          : settings.targetFrames;
+
       if (reactionFrames <= 16) {
         finishRound(opt, 'godlike', reactionFrames, reactionMs);
-      } else if (reactionFrames <= settings.targetFrames) {
+      } else if (reactionFrames <= optCutoff) {
         finishRound(opt, 'hit', reactionFrames, reactionMs);
       } else {
         finishRound(opt, 'late', reactionFrames, reactionMs);
       }
     },
-    [finishRound, settings.pace, settings.speed, settings.targetFrames]
+    [
+      finishRound,
+      settings.pace,
+      settings.speed,
+      settings.targetFrames,
+      settings.targetInPlaceFrames,
+      settings.targetMissFrames,
+    ]
   );
 
   // Desktop keyboard support (Arrow keys / WASD + Space)
@@ -576,14 +590,12 @@ export default function App() {
           </div>
         )}
 
-        <div className="stage-badge-bottom">
-          <span className="speed-tag">
-            {settings.speed === 1 ? '60 FPS' : `${Math.round(settings.speed * 100)}% SPD`} · ≤{settings.targetFrames}f · {BUILD_LABEL}
-          </span>
-          {phase === 'feedback' && lastTrial && (
+        {phase === 'feedback' && lastTrial && (
+          <div className="stage-badge-bottom">
+            <span />
             <span className="cue-answer-tag">{TECH_LABELS[lastTrial.expected]}</span>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Start Overlay */}
         {!running && (
@@ -620,62 +632,115 @@ export default function App() {
         )}
       </div>
 
-      {/* Ergonomic Mobile Thumb Deck */}
-      <main className="thumb-deck">
-        <button
-          type="button"
-          className={`tech-btn opt-inPlace ${pressedOpt === 'inPlace' ? 'pressed' : ''} ${buttonHighlight('inPlace')}`}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            handleInput('inPlace');
-          }}
-        >
-          <img className="btn-glyph" src="./ui/glyph_a.png" alt="" />
-          <span className="btn-arrow">▲</span>
-          <span className="btn-label">{TECH_SHORT.inPlace}</span>
-          <span className="btn-hint">Up / W</span>
-        </button>
+      {/* Ergonomic Mobile Thumb Deck (2x2 Grid default or Classic Melee Cross) */}
+      {settings.buttonLayout === 'cross' ? (
+        <main className="thumb-deck layout-cross">
+          <div className="cross-row cross-top">
+            <button
+              type="button"
+              className={`cross-btn opt-inPlace ${pressedOpt === 'inPlace' ? 'pressed' : ''} ${buttonHighlight('inPlace')}`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                handleInput('inPlace');
+              }}
+            >
+              <span className="cross-inner">In Place</span>
+            </button>
+          </div>
 
-        <button
-          type="button"
-          className={`tech-btn opt-miss ${pressedOpt === 'miss' ? 'pressed' : ''} ${buttonHighlight('miss')}`}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            handleInput('miss');
-          }}
-        >
-          <img className="btn-glyph" src="./ui/glyph_b.png" alt="" />
-          <span className="btn-arrow">▼</span>
-          <span className="btn-label">{TECH_SHORT.miss}</span>
-          <span className="btn-hint">Down / S</span>
-        </button>
+          <div className="cross-row cross-mid">
+            <button
+              type="button"
+              className={`cross-btn opt-left ${pressedOpt === 'left' ? 'pressed' : ''} ${buttonHighlight('left')}`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                handleInput('left');
+              }}
+            >
+              <span className="cross-inner">Left</span>
+            </button>
+            <button
+              type="button"
+              className={`cross-btn opt-right ${pressedOpt === 'right' ? 'pressed' : ''} ${buttonHighlight('right')}`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                handleInput('right');
+              }}
+            >
+              <span className="cross-inner">Right</span>
+            </button>
+          </div>
 
-        <button
-          type="button"
-          className={`tech-btn opt-left ${pressedOpt === 'left' ? 'pressed' : ''} ${buttonHighlight('left')}`}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            handleInput('left');
-          }}
-        >
-          <span className="btn-arrow">◀</span>
-          <span className="btn-label">{TECH_SHORT.left}</span>
-          <span className="btn-hint">Left / A</span>
-        </button>
+          <div className="cross-row cross-bot">
+            <button
+              type="button"
+              className={`cross-btn opt-miss ${pressedOpt === 'miss' ? 'pressed' : ''} ${buttonHighlight('miss')}`}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                handleInput('miss');
+              }}
+            >
+              <span className="cross-inner">Miss</span>
+            </button>
+          </div>
+        </main>
+      ) : (
+        <main className="thumb-deck">
+          <button
+            type="button"
+            className={`tech-btn opt-inPlace ${pressedOpt === 'inPlace' ? 'pressed' : ''} ${buttonHighlight('inPlace')}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              handleInput('inPlace');
+            }}
+          >
+            <img className="btn-glyph" src="./ui/glyph_a.png" alt="" />
+            <span className="btn-arrow">▲</span>
+            <span className="btn-label">{TECH_SHORT.inPlace}</span>
+            <span className="btn-hint">Up / W</span>
+          </button>
 
-        <button
-          type="button"
-          className={`tech-btn opt-right ${pressedOpt === 'right' ? 'pressed' : ''} ${buttonHighlight('right')}`}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            handleInput('right');
-          }}
-        >
-          <span className="btn-arrow">▶</span>
-          <span className="btn-label">{TECH_SHORT.right}</span>
-          <span className="btn-hint">Right / D</span>
-        </button>
-      </main>
+          <button
+            type="button"
+            className={`tech-btn opt-miss ${pressedOpt === 'miss' ? 'pressed' : ''} ${buttonHighlight('miss')}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              handleInput('miss');
+            }}
+          >
+            <img className="btn-glyph" src="./ui/glyph_b.png" alt="" />
+            <span className="btn-arrow">▼</span>
+            <span className="btn-label">{TECH_SHORT.miss}</span>
+            <span className="btn-hint">Down / S</span>
+          </button>
+
+          <button
+            type="button"
+            className={`tech-btn opt-left ${pressedOpt === 'left' ? 'pressed' : ''} ${buttonHighlight('left')}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              handleInput('left');
+            }}
+          >
+            <span className="btn-arrow">◀</span>
+            <span className="btn-label">{TECH_SHORT.left}</span>
+            <span className="btn-hint">Left / A</span>
+          </button>
+
+          <button
+            type="button"
+            className={`tech-btn opt-right ${pressedOpt === 'right' ? 'pressed' : ''} ${buttonHighlight('right')}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              handleInput('right');
+            }}
+          >
+            <span className="btn-arrow">▶</span>
+            <span className="btn-label">{TECH_SHORT.right}</span>
+            <span className="btn-hint">Right / D</span>
+          </button>
+        </main>
+      )}
 
       {running && settings.pace === 'manual' && phase === 'feedback' && (
         <div className="manual-next-bar">
@@ -789,9 +854,29 @@ export default function App() {
                 </div>
 
                 <div className="setting-group">
-                  <div className="setting-title">Target Reaction Cutoff: ≤{settings.targetFrames}f ({Math.round((settings.targetFrames / 60) * 1000)}ms)</div>
+                  <div className="setting-title">Button Layout</div>
+                  <div className="seg-row">
+                    <button
+                      type="button"
+                      className={`seg-btn ${settings.buttonLayout === 'grid' ? 'active' : ''}`}
+                      onClick={() => setSettings((s) => ({ ...s, buttonLayout: 'grid' }))}
+                    >
+                      2×2 Grid
+                    </button>
+                    <button
+                      type="button"
+                      className={`seg-btn ${settings.buttonLayout === 'cross' ? 'active' : ''}`}
+                      onClick={() => setSettings((s) => ({ ...s, buttonLayout: 'cross' }))}
+                    >
+                      Classic Cross
+                    </button>
+                  </div>
+                </div>
+
+                <div className="setting-group">
+                  <div className="setting-title">Reaction Cutoffs (&lt;10f = Too Early · 10–16f = Godlike)</div>
                   <div className="slider-row">
-                    <span>14f</span>
+                    <span style={{ width: 92 }}>Rolls (L/R)</span>
                     <input
                       type="range"
                       min={14}
@@ -799,7 +884,29 @@ export default function App() {
                       value={settings.targetFrames}
                       onChange={(e) => setSettings((s) => ({ ...s, targetFrames: Number(e.target.value) }))}
                     />
-                    <span>34f</span>
+                    <span style={{ width: 42, textAlign: 'right' }}>≤{settings.targetFrames}f</span>
+                  </div>
+                  <div className="slider-row">
+                    <span style={{ width: 92 }}>In Place</span>
+                    <input
+                      type="range"
+                      min={14}
+                      max={34}
+                      value={settings.targetInPlaceFrames}
+                      onChange={(e) => setSettings((s) => ({ ...s, targetInPlaceFrames: Number(e.target.value) }))}
+                    />
+                    <span style={{ width: 42, textAlign: 'right' }}>≤{settings.targetInPlaceFrames}f</span>
+                  </div>
+                  <div className="slider-row">
+                    <span style={{ width: 92 }}>Miss Tech</span>
+                    <input
+                      type="range"
+                      min={14}
+                      max={34}
+                      value={settings.targetMissFrames}
+                      onChange={(e) => setSettings((s) => ({ ...s, targetMissFrames: Number(e.target.value) }))}
+                    />
+                    <span style={{ width: 42, textAlign: 'right' }}>≤{settings.targetMissFrames}f</span>
                   </div>
                 </div>
 
@@ -856,6 +963,13 @@ export default function App() {
                     >
                       {settings.flashCue ? 'ON' : 'OFF'}
                     </button>
+                  </div>
+                </div>
+
+                <div className="setting-group">
+                  <div className="setting-title">Build &amp; Playback Info</div>
+                  <div className="settings-build-pill">
+                    {settings.speed === 1 ? '60 FPS' : `${Math.round(settings.speed * 100)}% SPD`} · Rolls ≤{settings.targetFrames}f · In Place ≤{settings.targetInPlaceFrames}f · Miss ≤{settings.targetMissFrames}f · {BUILD_LABEL}
                   </div>
                 </div>
               </>
