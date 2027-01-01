@@ -207,8 +207,16 @@ html, body {
   }
 }
 
+/* Respect HTML hidden attribute across all mode views */
+.workspace[hidden],
+.main-menu[hidden],
+.reaction-view[hidden],
+.coach-view[hidden] {
+  display: none !important;
+}
+
 /* ---- Spacious Desktop Workspace (Big 4x HD Stage!) ---- */
-.workspace {
+.workspace:not([hidden]) {
   display: grid !important;
   grid-template-columns: 270px minmax(520px, 700px) 280px !important;
   grid-template-areas: "left arcade right" !important;
@@ -221,7 +229,7 @@ html, body {
   html, body {
     overflow-y: auto !important;
   }
-  .workspace {
+  .workspace:not([hidden]) {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -835,4 +843,9 @@ html, body {
 .arcade-toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* Never allow any utility/layout rule to override HTML [hidden] */
+[hidden] {
+  display: none !important;
 }
