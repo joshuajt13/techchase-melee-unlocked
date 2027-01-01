@@ -61,9 +61,11 @@ const CLIP_SUFFIX: Record<TechOption, string> = {
   miss: 'MISTECH',
 };
 
+const ASSET_VERSION = 'fixed1';
+
 export function getClipUrl(charId: CharacterId, opt: TechOption): string {
   const c = CHAR_MAP[charId] ?? CHAR_MAP.fox;
-  return `./clips/${c.prefix}_${CLIP_SUFFIX[opt]}.mp4`;
+  return `./clips/${c.prefix}_${CLIP_SUFFIX[opt]}.mp4?v=${ASSET_VERSION}`;
 }
 
 export function getCueFrame(charId: CharacterId, opt: TechOption): number {
@@ -73,10 +75,10 @@ export function getCueFrame(charId: CharacterId, opt: TechOption): number {
 
 export function getPortraitUrl(charId: CharacterId): string {
   const c = CHAR_MAP[charId] ?? CHAR_MAP.fox;
-  return `./portraits/${c.prefix}.png`;
+  return `./portraits/${c.prefix}.png?v=${ASSET_VERSION}`;
 }
 
 export function getStageUrl(charId: CharacterId): string {
   const c = CHAR_MAP[charId] ?? CHAR_MAP.fox;
-  return `./stages/${c.prefix}_empty.png`;
+  return `./stages/${c.prefix}_empty.png?v=${ASSET_VERSION}`;
 }
