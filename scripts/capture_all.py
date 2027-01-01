@@ -40,20 +40,20 @@ def run_capture(prefix: str, ckind: int) -> Path:
         str(EXE),
         "--iso", str(ISO),
         "--match", f"32:{ckind}:2",
-        "--window", "960x720",
+        "--window", "1920x1440",
         "--aspect", "4:3",
         "--output-directory", str(out_dir),
         "--dump-unpaced",
         "--hidden",
         "--volume", "0",
-        "--frames", "1450",
+        "--frames", "650",
         "--log-file", str(log_path),
         "--sys-dir", str(MU_DIR / "Sys"),
         "--user-dir", str(MU_DIR / "User" / "Slippi"),
         "--card-dir", str(MU_DIR / "User" / "GC" / "CardA"),
     ]
     print(f"[{prefix}] Rendering 60fps from Melee Unlocked (CKind={ckind})...", flush=True)
-    proc = subprocess.run(cmd, cwd=str(MU_DIR), env=env, timeout=120)
+    proc = subprocess.run(cmd, cwd=str(MU_DIR), env=env, timeout=180)
     avi = out_dir / "framedump0.avi"
     if not avi.exists():
         raise RuntimeError(f"{prefix}: framedump0.avi missing (rc={proc.returncode})")
@@ -104,8 +104,8 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
     stages_dir.mkdir(parents=True, exist_ok=True)
     portraits_dir.mkdir(parents=True, exist_ok=True)
 
-    # Tight 16:9 HUD-free crop for Melee's Fixed Camera (960x720 source, x=224..736, y=254..542)
-    STAGE_CROP = "crop=512:288:224:254,scale=640:360"
+    # Max-quality native 16:9 HUD-free crop for Melee's Fixed Camera (1920x1440 source -> native 1024x576!)
+    STAGE_CROP = "crop=1024:576:448:508"
 
     # 1. Empty stage (seq 15) — exact same framing as clips, zero HUD
     subprocess.run([
@@ -114,14 +114,14 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
         "-frames:v", "1", str(stages_dir / f"{prefix}_empty.png"),
     ], check=True)
 
-    # 2. Character portrait (seq 45, tight square crop around center-stage fighter in Fixed Camera)
+    # 2. Character portrait (seq 45, tight square crop around center-stage fighter in 1920x1440 Fixed Camera)
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(avi),
-        "-vf", f"select='eq(n\\,{f0 + 45})',crop=150:150:405:385,scale=192:192",
+        "-vf", f"select='eq(n\\,{f0 + 45})',crop=300:300:810:770,scale=256:256",
         "-frames:v", "1", str(portraits_dir / f"{prefix}.png"),
     ], check=True)
 
-    # 3. Four 60fps mobile-optimized H.264 MP4 clips (90 frames each, cue at exact frame 20!)
+    # 3. Four 60fps max-quality H.264 MP4 clips (90 frames each, cue at exact frame 20!)
     segments = [
         ("INPLACE", f0 + 60, f0 + 149),
         ("LEFT",    f0 + 150, f0 + 239),
@@ -134,7 +134,7 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
             "ffmpeg", "-y", "-v", "error", "-i", str(avi),
             "-vf", f"trim=start_frame={s_f}:end_frame={e_f + 1},setpts=PTS-STARTPTS,{STAGE_CROP}",
             "-r", "60",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "15",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
             str(out_mp4),
         ], check=True)

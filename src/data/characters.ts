@@ -61,8 +61,8 @@ const CLIP_SUFFIX: Record<TechOption, string> = {
   miss: 'MISTECH',
 };
 
-export const BUILD_LABEL = 'v2 · Fixed 16:9';
-const ASSET_VERSION = 'v2';
+export const BUILD_LABEL = 'v3 · HD Fixed 16:9';
+const ASSET_VERSION = 'v3';
 
 export function getClipUrl(charId: CharacterId, opt: TechOption): string {
   const c = CHAR_MAP[charId] ?? CHAR_MAP.fox;
