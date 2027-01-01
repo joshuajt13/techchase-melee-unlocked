@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fox Tech Animations Review · Melee Unlocked</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #090d1a;
+        color: #eef3ff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      header {
+        max-width: 1100px;
+        margin: 0 auto 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.03em; }
+      .sub { color: #9fb0d0; font-size: 0.875rem; margin-top: 2px; }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      button, a.btn {
+        background: #1a2442;
+        color: #eef3ff;
+        border: 1px solid #324472;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button.active {
+        background: #2f6bff;
+        border-color: #5b8dff;
+      }
+      a.btn.primary {
+        background: #1f7a4c;
+        border-color: #34a86c;
+      }
+      .grid {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: #11182c;
+        border: 1px solid #243255;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border-bottom: 1px solid #1e2a48;
+      }
+      .card-title { font-weight: 700; font-size: 0.95rem; }
+      .frame-badge {
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #1b2540;
+        color: #9fb0d0;
+      }
+      .frame-badge.cue {
+        background: #2f6bff;
+        color: #ffffff;
+      }
+      video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 640 / 448;
+        background: #000;
+      }
+      .card-foot {
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        color: #9fb0d0;
+      }
+      .card-foot a { color: #7aa7ff; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>FOX TECH ANIMATIONS · MELEE UNLOCKED</h1>
+        <div class="sub">640×448 · 60fps · 90 frames (1.5s) · Cue highlighted at frame 20</div>
+      </div>
+      <div class="controls">
+        <button data-rate="1" class="active">1.0×</button>
+        <button data-rate="0.5">0.5×</button>
+        <button data-rate="0.25">0.25×</button>
+        <button id="toggle-play">Pause All</button>
+        <a class="btn primary" href="./">Open Full Trainer →</a>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Tech In Place</span>
+          <span class="frame-badge" data-frame>f00 / 90</span>
+        </div>
+        <video src="./clips/FOX_INPLACE.mp4" autoplay loop muted playsinline controls></video>
+        <div class="card-foot">
+          <span>FOX_INPLACE.mp4</span>
+          <a href="./clips/FOX_INPLACE.mp4" target="_blank">Direct MP4 ↗</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Tech Left</span>
+          <span class="frame-badge" data-frame>f00 / 90</span>
+        </div>
+        <video src="./clips/FOX_LEFT.mp4" autoplay loop muted playsinline controls></video>
+        <div class="card-foot">
+          <span>FOX_LEFT.mp4</span>
+          <a href="./clips/FOX_LEFT.mp4" target="_blank">Direct MP4 ↗</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Tech Right</span>
+          <span class="frame-badge" data-frame>f00 / 90</span>
+        </div>
+        <video src="./clips/FOX_RIGHT.mp4" autoplay loop muted playsinline controls></video>
+        <div class="card-foot">
+          <span>FOX_RIGHT.mp4</span>
+          <a href="./clips/FOX_RIGHT.mp4" target="_blank">Direct MP4 ↗</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Missed Tech</span>
+          <span class="frame-badge" data-frame>f00 / 90</span>
+        </div>
+        <video src="./clips/FOX_MISTECH.mp4" autoplay loop muted playsinline controls></video>
+        <div class="card-foot">
+          <span>FOX_MISTECH.mp4</span>
+          <a href="./clips/FOX_MISTECH.mp4" target="_blank">Direct MP4 ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const videos = Array.from(document.querySelectorAll('video'));
+      const rateBtns = Array.from(document.querySelectorAll('button[data-rate]'));
+      const toggleBtn = document.getElementById('toggle-play');
+
+      rateBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const r = Number(btn.dataset.rate);
+          videos.forEach((v) => { v.playbackRate = r; });
+          rateBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        const anyPlaying = videos.some((v) => !v.paused);
+        videos.forEach((v) => (anyPlaying ? v.pause() : v.play()));
+        toggleBtn.textContent = anyPlaying ? 'Play All' : 'Pause All';
+      });
+
+      function tick() {
+        videos.forEach((v) => {
+          const f = Math.min(89, Math.floor(v.currentTime * 60));
+          const badge = v.closest('.card').querySelector('[data-frame]');
+          if (badge) {
+            badge.textContent = `f${String(f).padStart(2, '0')} / 90`;
+            badge.classList.toggle('cue', f >= 20 && f <= 26);
+          }
+        });
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>

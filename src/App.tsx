@@ -587,9 +587,9 @@ export default function App() {
         {/* Start Overlay */}
         {!running && (
           <div className="start-overlay">
-            <div className="start-title">TECHCHASE MOBILE</div>
+            <div className="start-title">TECHCHASE · MELEE UNLOCKED</div>
             <div className="start-sub">
-              React to 60fps Melee tech animations with your thumbs, swipes, keyboard, or controller.
+              100% captured from Melee Unlocked at 60fps — react with thumbs, swipes, keyboard, or controller.
             </div>
             <button type="button" className="start-btn" onClick={handleStartTraining}>
               <img src="./ui/glyph_a.png" alt="" />

@@ -38,16 +38,16 @@ export const TECH_SHORT: Record<TechOption, string> = {
 };
 
 export const CHARACTERS: CharacterDef[] = [
-  { id: 'fox',           name: 'Fox',            shortName: 'Fox',    prefix: 'FOX',    cues: { left: 25, right: 25, inPlace: 24, miss: 25 } },
-  { id: 'falco',         name: 'Falco',          shortName: 'Falco',  prefix: 'FALCO',  cues: { left: 23, right: 22, inPlace: 22, miss: 22 } },
-  { id: 'marth',         name: 'Marth',          shortName: 'Marth',  prefix: 'MARTH',  cues: { left: 21, right: 21, inPlace: 21, miss: 20 } },
-  { id: 'sheik',         name: 'Sheik',          shortName: 'Sheik',  prefix: 'SHEIK',  cues: { left: 21, right: 21, inPlace: 21, miss: 21 } },
-  { id: 'captainFalcon', name: 'Capt. Falcon',   shortName: 'Falcon', prefix: 'FALCON', cues: { left: 32, right: 32, inPlace: 31, miss: 31 } },
-  { id: 'peach',         name: 'Peach',          shortName: 'Peach',  prefix: 'PEACH',  cues: { left: 17, right: 17, inPlace: 17, miss: 17 } },
-  { id: 'jigglypuff',    name: 'Jigglypuff',     shortName: 'Puff',   prefix: 'PUFF',   cues: { left: 27, right: 27, inPlace: 27, miss: 27 } },
-  { id: 'iceClimbers',   name: 'Ice Climbers',   shortName: 'ICs',    prefix: 'POPO',   cues: { left: 16, right: 16, inPlace: 16, miss: 16 } },
-  { id: 'samus',         name: 'Samus',          shortName: 'Samus',  prefix: 'SAMUS',  cues: { left: 21, right: 22, inPlace: 22, miss: 22 } },
-  { id: 'yoshi',         name: 'Yoshi',          shortName: 'Yoshi',  prefix: 'YOSHI',  cues: { left: 25, right: 25, inPlace: 25, miss: 25 } },
+  { id: 'fox',           name: 'Fox',            shortName: 'Fox',    prefix: 'FOX',    cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'falco',         name: 'Falco',          shortName: 'Falco',  prefix: 'FALCO',  cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'marth',         name: 'Marth',          shortName: 'Marth',  prefix: 'MARTH',  cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'sheik',         name: 'Sheik',          shortName: 'Sheik',  prefix: 'SHEIK',  cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'captainFalcon', name: 'Capt. Falcon',   shortName: 'Falcon', prefix: 'FALCON', cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'peach',         name: 'Peach',          shortName: 'Peach',  prefix: 'PEACH',  cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'jigglypuff',    name: 'Jigglypuff',     shortName: 'Puff',   prefix: 'PUFF',   cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'iceClimbers',   name: 'Ice Climbers',   shortName: 'ICs',    prefix: 'POPO',   cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'samus',         name: 'Samus',          shortName: 'Samus',  prefix: 'SAMUS',  cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
+  { id: 'yoshi',         name: 'Yoshi',          shortName: 'Yoshi',  prefix: 'YOSHI',  cues: { left: 20, right: 20, inPlace: 20, miss: 20 } },
 ];
 
 export const CHAR_MAP: Record<CharacterId, CharacterDef> = Object.fromEntries(
