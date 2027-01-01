@@ -21,7 +21,7 @@ export interface TrainerSettings {
   speed: number;               // 1, 5/6, 2/3, 1/2
   targetFrames: number;        // cutoff for Tech Rolls Left/Right (default 24f = 400ms)
   targetInPlaceFrames: number; // cutoff for Tech In Place (default 19f = 317ms)
-  targetMissFrames: number;    // cutoff for Missed Tech (default 20f = 333ms)
+  targetMissFrames: number;    // cutoff for Missed Tech (default 26f = 433ms; ~22f optimal)
   buttonLayout: ButtonLayout;  // 'grid' (default 2x2) or 'cross' (classic Melee pill cross)
   pace: PaceMode;              // auto-advance speed
   soundOn: boolean;
@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS: TrainerSettings = {
   speed: 1,
   targetFrames: 24,
   targetInPlaceFrames: 19,
-  targetMissFrames: 20,
+  targetMissFrames: 26,
   buttonLayout: 'grid',
   pace: 'fast',
   soundOn: true,

@@ -25,12 +25,20 @@ type RoundPhase = 'idle' | 'waiting' | 'active' | 'feedback';
 type SheetTab = 'chars' | 'settings' | 'stats' | null;
 
 const SETTINGS_KEY = 'techchase_mobile_settings_v1';
+const MISS_CUTOFF_MIGRATED_KEY = 'techchase_mobile_miss_cutoff_v6';
 
 function loadSettings(): TrainerSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const merged: TrainerSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    if (!localStorage.getItem(MISS_CUTOFF_MIGRATED_KEY)) {
+      if (merged.targetMissFrames === 20) {
+        merged.targetMissFrames = DEFAULT_SETTINGS.targetMissFrames;
+      }
+      localStorage.setItem(MISS_CUTOFF_MIGRATED_KEY, '1');
+    }
+    return merged;
   } catch {
     return DEFAULT_SETTINGS;
   }
