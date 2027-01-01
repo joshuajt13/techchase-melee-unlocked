@@ -1,0 +1,457 @@
+/* ==========================================================================
+   TechChase Reborn — UX & Visual Polish Layer (v0.8.0)
+   Fixes header collisions, scales the 4x HD stage properly across viewports,
+   upgrades tactile feedback, and makes navigation/settings effortless.
+   ========================================================================== */
+
+:root {
+  --ux-surface: rgba(13, 19, 34, 0.92);
+  --ux-surface-hi: rgba(20, 29, 52, 0.96);
+  --ux-border: rgba(148, 163, 184, 0.18);
+  --ux-border-hi: rgba(56, 189, 248, 0.38);
+  --ux-accent: #38bdf8;
+  --ux-green: #22c55e;
+  --ux-gold: #fbbf24;
+  --ux-red: #f43f5e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background: radial-gradient(120% 90% at 50% 0%, #111b33 0%, #070b14 62%, #05080f 100%) !important;
+  color: #f1f5f9;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  max-width: 1360px !important;
+  margin: 0 auto !important;
+  padding: 12px 16px 20px !important;
+  gap: 14px !important;
+}
+
+/* ---- Zero-Overlap Responsive Topbar ---- */
+.topbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px 16px !important;
+  padding: 10px 14px !important;
+  min-height: 0 !important;
+  background: var(--ux-surface) !important;
+  border: 1px solid var(--ux-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+}
+
+.brand h1 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  letter-spacing: 3px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+.app-version {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px !important;
+  border-radius: 999px !important;
+  color: #7dd3fc !important;
+  background: rgba(56, 189, 248, 0.1) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  white-space: nowrap !important;
+}
+
+.mode-tabs {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  background: rgba(6, 10, 20, 0.78) !important;
+  border: 1px solid var(--ux-border) !important;
+  border-radius: 11px !important;
+  flex: 0 1 auto !important;
+  max-width: 100% !important;
+}
+
+.mode-tab {
+  padding: 7px 14px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.25px !important;
+  white-space: nowrap !important;
+  color: #94a3b8 !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.mode-tab:hover {
+  color: #e2e8f0 !important;
+  background: rgba(148, 163, 184, 0.1) !important;
+}
+
+.mode-tab.active {
+  color: #ffffff !important;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(14, 165, 233, 0.14)) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.16) !important;
+}
+
+.topbar-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+}
+
+.topbar-actions button {
+  padding: 8px 14px !important;
+  border-radius: 9px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease, background 0.15s ease !important;
+}
+
+.topbar-actions button:active {
+  transform: scale(0.96);
+}
+
+#mute-btn {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border: 1px solid var(--ux-border) !important;
+  color: #e2e8f0 !important;
+}
+
+#mute-btn:hover {
+  border-color: rgba(148, 163, 184, 0.4) !important;
+}
+
+#start-btn.primary {
+  background: linear-gradient(180deg, #38bdf8, #0284c7) !important;
+  border: 1px solid #7dd3fc !important;
+  color: #04121f !important;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3) !important;
+}
+
+#start-btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+/* Prevent header crowding on medium & narrow screens */
+@media (max-width: 980px) {
+  .topbar {
+    padding: 10px 12px !important;
+    gap: 8px 10px !important;
+  }
+  .brand {
+    order: 1;
+  }
+  .topbar-actions {
+    order: 2;
+    margin-left: auto !important;
+  }
+  .mode-tabs {
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    justify-content: stretch !important;
+  }
+  .mode-tab {
+    flex: 1 1 0 !important;
+    text-align: center !important;
+    padding: 7px 6px !important;
+    font-size: 12px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  #app {
+    padding: 8px 8px 14px !important;
+    gap: 8px !important;
+  }
+  .app-version {
+    display: none !important;
+  }
+  .brand h1 {
+    font-size: 17px !important;
+    letter-spacing: 2px !important;
+  }
+  .topbar-actions button {
+    padding: 7px 11px !important;
+    font-size: 12px !important;
+  }
+  .mode-tab {
+    font-size: 11px !important;
+    padding: 6px 4px !important;
+  }
+}
+
+/* ---- Spacious Desktop Workspace (Big 4x HD Stage!) ---- */
+.workspace {
+  display: grid !important;
+  grid-template-columns: 270px minmax(520px, 700px) 280px !important;
+  grid-template-areas: "left arcade right" !important;
+  justify-content: center !important;
+  align-items: start !important;
+  gap: 18px !important;
+}
+
+@media (max-width: 1220px) {
+  html, body {
+    overflow-y: auto !important;
+  }
+  .workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  .arcade-col {
+    width: 100% !important;
+    max-width: 720px !important;
+  }
+  .drawer-btn {
+    display: inline-flex !important;
+  }
+  .mobile-drawer {
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 80 !important;
+    overflow-y: auto !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    padding: 16px 16px 28px !important;
+    background: rgba(6, 10, 20, 0.97) !important;
+    backdrop-filter: blur(12px);
+  }
+  .workspace.drawer-open .mobile-drawer {
+    display: flex !important;
+  }
+  .mobile-drawer .left-panel,
+  .mobile-drawer .right-panel {
+    width: 100% !important;
+    max-width: 560px !important;
+    margin: 0 auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
+
+/* ---- Stage Polish ---- */
+.arcade-col {
+  gap: 12px !important;
+}
+
+.arcade-col .stage-wrap {
+  border-radius: 14px !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.25) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55) !important;
+  overflow: hidden !important;
+}
+
+.stage-ready-banner {
+  background: rgba(6, 10, 20, 0.72) !important;
+  backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  border-radius: 14px !important;
+  padding: 16px 28px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, border-color 0.15s ease !important;
+}
+
+.stage-ready-banner:hover {
+  transform: translate(-50%, -50%) scale(1.03);
+  border-color: #7dd3fc !important;
+}
+
+.frame-counter {
+  font-variant-numeric: tabular-nums !important;
+  background: rgba(6, 10, 20, 0.78) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-radius: 8px !important;
+  padding: 4px 10px !important;
+  font-weight: 800 !important;
+}
+
+.stage-badge {
+  border-radius: 999px !important;
+  padding: 5px 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.8px !important;
+  backdrop-filter: blur(6px);
+}
+
+/* ---- Clean Scoreboard Bar + Clear Settings Button ---- */
+.arcade-bar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px 14px !important;
+  padding: 10px 14px !important;
+  min-height: 52px !important;
+  background: var(--ux-surface) !important;
+  border: 1px solid var(--ux-border) !important;
+  border-radius: 12px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.arcade-label {
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+}
+
+.arcade-item {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #f8fafc !important;
+}
+
+#arcade-best {
+  color: var(--ux-gold) !important;
+}
+
+.drawer-btn {
+  margin-left: auto !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 7px 12px !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 999px !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  border: 1px solid rgba(56, 189, 248, 0.42) !important;
+  color: #7dd3fc !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.4px !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, transform 0.08s ease !important;
+}
+
+.drawer-btn:hover {
+  background: rgba(56, 189, 248, 0.24) !important;
+}
+
+.drawer-btn:active {
+  transform: scale(0.95);
+}
+
+/* ---- Arcade-Feel Tactile Controls Pad ---- */
+.pad {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr !important;
+  grid-template-rows: repeat(3, minmax(56px, 64px)) !important;
+  grid-template-areas:
+    ". up ."
+    "lt . rt"
+    ". dn ." !important;
+  gap: 10px !important;
+  padding: 14px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--ux-border) !important;
+  background: radial-gradient(100% 100% at 50% 50%, rgba(20, 30, 56, 0.85), rgba(8, 12, 24, 0.95)) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+.pad button[data-tech] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  border-radius: 999px !important;
+  border: 2.5px solid #22c55e !important;
+  background: linear-gradient(180deg, #10192b 0%, #070b14 100%) !important;
+  color: #f8fafc !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.4px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  touch-action: manipulation !important;
+  transition: transform 0.06s ease, background 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.pad button[data-tech]:hover {
+  background: linear-gradient(180deg, #162540 0%, #0b1324 100%) !important;
+  border-color: #4ade80 !important;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.28) !important;
+}
+
+.pad button[data-tech]:active,
+.pad button[data-tech].active,
+.pad button[data-tech].pressed {
+  transform: scale(0.94) !important;
+  background: linear-gradient(180deg, #166534 0%, #052e16 100%) !important;
+  border-color: #86efac !important;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.5) !important;
+}
+
+@media (max-width: 520px) {
+  .pad {
+    grid-template-rows: repeat(3, minmax(52px, 58px)) !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  .pad button[data-tech] {
+    font-size: 14px !important;
+    padding: 8px 10px !important;
+  }
+}
+
+/* ---- Side Panels & Cards Polish ---- */
+.panel-card,
+.side-col .readout,
+.side-col .stats {
+  background: var(--ux-surface) !important;
+  border: 1px solid var(--ux-border) !important;
+  border-radius: 14px !important;
+}
+
+.panel-card select,
+.panel-card input[type="number"] {
+  background: #0a1020 !important;
+  border: 1px solid var(--ux-border) !important;
+  border-radius: 8px !important;
+  color: #f8fafc !important;
+  padding: 7px 10px !important;
+}
+
+.panel-card input[type="range"] {
+  accent-color: var(--ux-accent);
+  cursor: pointer;
+}
+
+/* ---- Main Menu Polish ---- */
+.main-menu {
+  max-width: 980px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+}
