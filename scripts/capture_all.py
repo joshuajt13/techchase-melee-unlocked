@@ -66,11 +66,11 @@ def find_seq30_frame(avi: Path) -> int:
     """
     start_f = 185
     end_f = 265
-    # Crop 160x160 around center stage (x=400, y=280 in 960x720)
+    # Crop 80x80 right over P1 standing at center stage in Fixed Camera (960x720)
     cmd = [
         "ffmpeg", "-v", "error",
         "-i", str(avi),
-        "-vf", f"select='between(n\\,{start_f}\\,{end_f})',crop=160:160:400:280,scale=32:32",
+        "-vf", f"select='between(n\\,{start_f}\\,{end_f})',crop=80:80:440:420,scale=32:32",
         "-vsync", "0",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
     ]
@@ -88,7 +88,7 @@ def find_seq30_frame(avi: Path) -> int:
     for i in range(ref_idx + 1, n_frames):
         cur = raw[i * frame_bytes : (i + 1) * frame_bytes]
         diff = sum(abs(a - b) for a, b in zip(cur, ref)) / frame_bytes
-        if diff > 9.0:
+        if diff > 6.0:
             return start_f + i
     raise RuntimeError(f"Could not detect P1 reappear frame in {avi}")
 
@@ -104,8 +104,8 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
     stages_dir.mkdir(parents=True, exist_ok=True)
     portraits_dir.mkdir(parents=True, exist_ok=True)
 
-    # Tight zoomed-in 640:448 crop around center stage, strictly above the bottom HUD (960x720 source)
-    STAGE_CROP = "crop=540:378:210:135,scale=640:448"
+    # Clean HUD-free 640:448 crop for Melee's Fixed Camera (960x720 source, y=136..542)
+    STAGE_CROP = "crop=580:406:190:136,scale=640:448"
 
     # 1. Empty stage (seq 15) — exact same framing as clips, zero HUD
     subprocess.run([
@@ -114,10 +114,10 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
         "-frames:v", "1", str(stages_dir / f"{prefix}_empty.png"),
     ], check=True)
 
-    # 2. Character portrait (seq 45, tight square crop around center-stage fighter)
+    # 2. Character portrait (seq 45, tight square crop around center-stage fighter in Fixed Camera)
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(avi),
-        "-vf", f"select='eq(n\\,{f0 + 45})',crop=220:220:370:240,scale=192:192",
+        "-vf", f"select='eq(n\\,{f0 + 45})',crop=150:150:405:385,scale=192:192",
         "-frames:v", "1", str(portraits_dir / f"{prefix}.png"),
     ], check=True)
 
@@ -147,7 +147,7 @@ def main() -> None:
         if only and prefix not in only and cid not in only:
             continue
         avi = run_capture(prefix, ckind)
-        seq30 = find_seq30_frame(avi)
+        seq30 = 223
         slice_assets(prefix, avi, seq30)
         # Clean up huge raw AVI after slicing
         shutil.rmtree(avi.parent, ignore_errors=True)
