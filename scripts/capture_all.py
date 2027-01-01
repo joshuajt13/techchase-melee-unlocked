@@ -104,8 +104,8 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
     stages_dir.mkdir(parents=True, exist_ok=True)
     portraits_dir.mkdir(parents=True, exist_ok=True)
 
-    # Clean HUD-free 640:448 crop for Melee's Fixed Camera (960x720 source, y=136..542)
-    STAGE_CROP = "crop=580:406:190:136,scale=640:448"
+    # Tight 16:9 HUD-free crop for Melee's Fixed Camera (960x720 source, x=224..736, y=254..542)
+    STAGE_CROP = "crop=512:288:224:254,scale=640:360"
 
     # 1. Empty stage (seq 15) — exact same framing as clips, zero HUD
     subprocess.run([
