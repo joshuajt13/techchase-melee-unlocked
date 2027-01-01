@@ -142,6 +142,59 @@ def slice_assets(prefix: str, avi: Path, seq30: int) -> None:
             str(out_mp4),
         ], check=True)
 
+    verify_assets(prefix, clips_dir, stages_dir)
+
+
+def verify_assets(prefix: str, clips_dir: Path, stages_dir: Path) -> None:
+    """Automated QA checks on captured outputs:
+    1. Verify all 4 MP4s are exactly 1280x720 @ 60fps, 90 frames.
+    2. Verify empty stage PNG has no solid-black clamped borders and is horizontally symmetric (centered).
+    """
+    for suffix in ("INPLACE", "LEFT", "RIGHT", "MISTECH"):
+        mp4 = clips_dir / f"{prefix}_{suffix}.mp4"
+        info = subprocess.check_output([
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,r_frame_rate,nb_frames",
+            "-of", "csv=p=0", str(mp4),
+        ], text=True).strip()
+        if info != "1280,720,60/1,90":
+            raise RuntimeError(f"QA FAIL [{mp4.name}]: expected 1280,720,60/1,90, got {info}")
+
+    # Sample empty stage PNG at 64x36 RGB to check horizontal symmetry & edge black bars
+    stage_png = stages_dir / f"{prefix}_empty.png"
+    raw = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(stage_png),
+        "-vf", "scale=64:36", "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+    ])
+    w, h = 64, 36
+    # Check rightmost 3 columns in the stage-floor band (rows 24..34) aren't solid black clamped bars
+    right_vals = [
+        raw[(y * w + x) * 3 + c]
+        for y in range(24, 35) for x in range(w - 3, w) for c in range(3)
+    ]
+    left_vals = [
+        raw[(y * w + x) * 3 + c]
+        for y in range(24, 35) for x in range(0, 3) for c in range(3)
+    ]
+    if sum(right_vals) / len(right_vals) < 8.0 or sum(left_vals) / len(left_vals) < 8.0:
+        raise RuntimeError(f"QA FAIL [{stage_png.name}]: detected black clamped border on stage edge!")
+
+    # Check horizontal symmetry of the stage platform band (rows 24..34)
+    sym_diff = 0
+    count = 0
+    for y in range(24, 35):
+        for x in range(w // 2):
+            mx = w - 1 - x
+            for c in range(3):
+                sym_diff += abs(raw[(y * w + x) * 3 + c] - raw[(y * w + mx) * 3 + c])
+                count += 1
+    avg_sym_diff = sym_diff / count
+    if avg_sym_diff > 35.0:
+        raise RuntimeError(
+            f"QA FAIL [{stage_png.name}]: stage looks off-center (left/right symmetry diff={avg_sym_diff:.1f})"
+        )
+    print(f"[{prefix}] QA PASS (1280x720@60fps, centered sym_diff={avg_sym_diff:.1f})", flush=True)
+
 
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
